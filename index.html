@@ -182,6 +182,28 @@ details.sum summary{font-weight:700;cursor:pointer}
 .sw button[aria-pressed="true"],.sw label.on{box-shadow:0 0 0 3px var(--ink)}
 .sw label{width:38px;height:38px;border-radius:50%;border:2px dashed var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-weight:800;position:relative;overflow:hidden}
 .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+/* Layout: kompakt (kan slås fra under tandhjulet) */
+.yrbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.yrbar[hidden]{display:none}
+.yrbar button{flex:0 0 auto;border:2px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-family:inherit;font-weight:700;font-size:.85rem;padding:7px 14px;cursor:pointer}
+.yrbar button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.lay-c #springGrp>#list,.lay-c #springGrp>.yrbar{margin-left:0}
+.lay-c .yr{margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lay-c details.day{margin:0}
+.lay-c details.day summary{padding:9px 12px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:.95rem;font-weight:700}
+.lay-c details.day[open] summary{margin-bottom:0}
+.lay-c details.grp>details.sub{margin-left:10px;margin-bottom:0}
+.lay-c details.sub>summary{padding:8px 12px}
+.lay-c .mh{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;justify-content:space-between;padding:5px 12px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:var(--field2,#1c2421);border-bottom:1px solid var(--line)}
+.lay-c .mini{padding:6px 12px}
+.sw button.plus{background:transparent;border-style:dashed;color:var(--muted);font-weight:800;font-size:1.1rem}
+.sw button.plus.on{border-style:solid;box-shadow:0 0 0 3px var(--ink)}
+.cpick{flex:0 0 100%;display:flex;flex-direction:column;gap:12px;padding:10px 2px 2px}
+.cpick .cr{display:flex;align-items:center;gap:12px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.cpick .cr span{width:68px}
+.cpick input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:26px;border-radius:13px;border:1px solid var(--line);outline:none;margin:0}
+.cpick input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid #777;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.cpick input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #777}
 </style>
 </head>
 <body>
@@ -210,6 +232,7 @@ details.sum summary{font-weight:700;cursor:pointer}
 <div id="status" role="status" aria-live="polite"></div>
 <details class="sum"><summary><span class="ar" aria-hidden="true">▸</span><span>Spring i alt</span><span class="n" id="count"></span></summary><div class="pcard"><div class="prow"><span>Vælg periode</span><div class="pd"><button id="periodBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="periodLbl">Alt</span><svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></button><div id="periodMenu" class="pmenu" role="menu" hidden></div></div></div><div id="customRows" hidden><div class="prow"><span>Fra</span><input id="pFrom" type="hidden"><button id="pFromBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div><div class="prow"><span>Til</span><input id="pTo" type="hidden"><button id="pToBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div></div>
 <div id="cal" class="cal" hidden role="dialog" aria-label="Vælg dato"><div class="calh"><button id="calPrev" type="button" aria-label="Forrige måned">‹</button><span id="calTitle"></span><button id="calNext" type="button" aria-label="Næste måned">›</button></div><div class="calw"><span>Man</span><span>Tirs</span><span>Ons</span><span>Tors</span><span>Fre</span><span>Lør</span><span>Søn</span></div><div class="calg" id="calGrid"></div><div class="calf"><button id="calClear" type="button">Nulstil</button><button id="calClose" type="button">Luk</button></div></div></div><div id="sum"></div><details class="day grp" id="springGrp"><summary><span class="ar" aria-hidden="true">▸</span><span class="dt">Spring</span><span class="pl"></span><span class="n" id="count2"></span></summary>
+<div id="yrbar" class="yrbar" hidden></div>
 <div id="list"></div></details></details>
 <div id="bkbanner" class="bkbanner" hidden><span id="bktxt"></span><button id="bkgo" type="button">Gem backup</button></div>
 <div class="bar"><div><button id="closeAll" type="button">Luk alle</button><button id="backup" type="button">Gem backup</button><button id="restore" type="button">Gendan</button><input id="rfile" type="file" accept=".json,application/json" hidden><button id="clear" type="button">Ryd alt</button></div></div>
@@ -258,7 +281,7 @@ function block(title,rows){var box=$("sum");
     tot=rows.length;
     var sm=document.createElement("summary");function sp(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;sm.appendChild(e)}
     sp("ar","\u25B8");sp("dt",title);sp("pl","");sp("n",tot);det.appendChild(sm);$("sum").appendChild(det);box=det}
-  rows.forEach(function(r){if(r[2]){box.appendChild(subRow(title,r));return}var d=document.createElement("div");d.className="r";var a=document.createElement("span");a.textContent=r[0];var b=document.createElement("span");b.className="n";b.textContent=r[1];d.appendChild(a);d.appendChild(b);box.appendChild(d)})}
+  (title?rows.slice().sort(function(a,b){return b[1]-a[1]}):rows).forEach(function(r){if(r[2]){box.appendChild(subRow(title,r));return}var d=document.createElement("div");d.className="r";var a=document.createElement("span");a.textContent=r[0];var b=document.createElement("span");b.className="n";b.textContent=r[1];d.appendChild(a);d.appendChild(b);box.appendChild(d)})}
 function inPeriod(n){var v=periodVal;if(v==="all")return true;var f=$("pFrom").value,t=$("pTo").value;
   if(v!=="custom"){var r=rangeOf(v);if(!r)return true;f=iso(r[0]);t=iso(r[1])}
   var d=iso(new Date(n.ts));return(!f||d>=f)&&(!t||d<=t)}
@@ -323,19 +346,26 @@ $("rfile").onchange=function(){if(this.files&&this.files[0])restoreFile(this.fil
 function visible(){return sorted().filter(inPeriod)}
 function dayKey(ts){return new Date(ts).toLocaleDateString("da-DK",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
 var openD={},periodVal="all";
+var LAY="compact",selY=null;
+document.body.classList.add("lay-c");
 var PERIODS=[["today","I dag"],["week","Denne uge"],["month","Denne m\u00e5ned"],["year","Dette \u00e5r"],["all","Alt"],["custom","Brugerdefineret"]];
 function render(){checkBackup();fillInputs();showDates();$("customRows").hidden=periodVal!=="custom";if(periodVal!=="custom"&&calFor&&calFor!=="noteDate")closeCal();summary();
-  var ul=$("list");ul.textContent="";
+  var ul=$("list");ul.textContent="";$("yrbar").hidden=true;
   $("count").textContent=lastNr();$("count2").textContent=visible().length;
   if(!notes.length||!visible().length){var p=document.createElement("div");p.className="empty";p.textContent=notes.length?"Ingen noter i perioden.":"Ingen noter endnu.";ul.appendChild(p);return}
   var curY=new Date().getFullYear(),ys={},yc={};
   visible().forEach(function(n){var y=new Date(n.ts).getFullYear();yc[y]=(yc[y]||0)+1});
-  function yearBox(y){if(!ys[y]){var yd=document.createElement("details"),key="y:"+y;yd.className="day yr";if(openD[key]===undefined)openD[key]=(y===curY);yd.open=openD[key];yd.addEventListener("toggle",function(){openD[key]=yd.open});
+  function yearBox(y){if(!ys[y]){var C=LAY==="compact",yd=document.createElement(C?"div":"details"),key="y:"+y;yd.className="day yr";if(!C){if(openD[key]===undefined)openD[key]=(y===curY);yd.open=openD[key];yd.addEventListener("toggle",function(){openD[key]=yd.open})}
     var ysm=document.createElement("summary");function sp2(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;ysm.appendChild(e)}
-    sp2("ar","\u25B8");sp2("dt",String(y));sp2("pl","");sp2("n",yc[y]);yd.appendChild(ysm);ul.appendChild(yd);ys[y]=yd}return ys[y]}
+    sp2("ar","\u25B8");sp2("dt",String(y));sp2("pl","");sp2("n",yc[y]);if(!C)yd.appendChild(ysm);ul.appendChild(yd);ys[y]=yd}return ys[y]}
   var groups=[],gm={};
   visible().forEach(function(n){var k=dayKey(n.ts);if(!gm[k]){gm[k]={k:k,t:0,c:0,det:null,pls:[]};groups.push(gm[k])}if(n.ts>gm[k].t)gm[k].t=n.ts;gm[k].c++;var pp=n.place||"";if(pp&&gm[k].pls.indexOf(pp)<0)gm[k].pls.push(pp)});
-  groups.sort(function(a,b){return b.t-a.t}).forEach(function(g,gi){var det=document.createElement("details");det.className="day";if(openD[g.k]===undefined)openD[g.k]=(gi===0);det.open=openD[g.k];det.addEventListener("toggle",function(){openD[g.k]=det.open});var sm=document.createElement("summary");function sp(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;sm.appendChild(e)}sp("ar","\u25B8");sp("dt",g.k);sp("pl",g.pls.join(", "));sp("n",g.c);det.appendChild(sm);yearBox(new Date(g.t).getFullYear()).appendChild(det);g.det=det});
+  var mc={};groups.forEach(function(g){var d=new Date(g.t),k=d.getFullYear()+"-"+d.getMonth();mc[k]=(mc[k]||0)+g.c});
+  groups.sort(function(a,b){return b.t-a.t}).forEach(function(g,gi){var det=document.createElement("details");det.className="day";if(openD[g.k]===undefined)openD[g.k]=(gi===0);det.open=openD[g.k];det.addEventListener("toggle",function(){openD[g.k]=det.open});var sm=document.createElement("summary");function sp(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;sm.appendChild(e)}sp("ar","\u25B8");sp("dt",g.k);sp("pl",g.pls.join(", "));sp("n",g.c);det.appendChild(sm);var gd=new Date(g.t),yb=yearBox(gd.getFullYear());if(LAY==="compact"){var mk=gd.getFullYear()+"-"+gd.getMonth();if(yb._m!==mk){yb._m=mk;var mh=document.createElement("div");mh.className="mh";var m1=document.createElement("span");m1.textContent=gd.toLocaleDateString("da-DK",{month:"long"});var m2=document.createElement("span");m2.textContent=mc[mk];mh.appendChild(m1);mh.appendChild(m2);yb.appendChild(mh)}}yb.appendChild(det);g.det=det});
+  var yrb=$("yrbar");yrb.textContent="";
+  if(LAY==="compact"){var yl=Object.keys(ys).map(Number).sort(function(a,b){return b-a});if(selY===null||!ys[selY])selY=ys[curY]?curY:yl[0];
+    yl.forEach(function(y){var b=document.createElement("button");b.type="button";b.textContent=y+" \u00b7 "+yc[y];b.setAttribute("aria-pressed",y===selY?"true":"false");b.onclick=function(){selY=y;render()};yrb.appendChild(b);ys[y].hidden=y!==selY});yrb.hidden=yl.length<2}
+  else yrb.hidden=true;
   visible().forEach(function(n){
     var li=document.createElement("li"),d=document.createElement("div");
     var t=document.createElement("div");t.className="t";t.textContent=(n.nr?"#"+n.nr+" ":"")+n.label+(n.place?" \u2013 "+n.place:"");
@@ -428,9 +458,20 @@ function applyTheme(bg,btn){var st=document.documentElement.style,B=hex2rgb(bg),
 function buildSw(box,list,cur,onPick){box.textContent="";
   list.forEach(function(c){var b=document.createElement("button");b.type="button";b.style.background=c;b.setAttribute("aria-label","Farve "+c);b.setAttribute("aria-pressed",c.toLowerCase()===cur.toLowerCase()?"true":"false");
     b.onclick=function(){onPick(c);buildSw(box,list,c,onPick)};box.appendChild(b)});
-  var l=document.createElement("label"),inList=list.some(function(c){return c.toLowerCase()===cur.toLowerCase()});l.setAttribute("aria-label","V\u00e6lg egen farve");
-  if(!inList){l.style.background=cur;l.className="on"}else l.textContent="+";
-  var i=document.createElement("input");i.type="color";i.value=cur;i.onchange=function(){onPick(i.value);buildSw(box,list,i.value,onPick)};l.appendChild(i);box.appendChild(l)}
+  var inList=list.some(function(c){return c.toLowerCase()===cur.toLowerCase()});
+  var plus=document.createElement("button");plus.type="button";plus.className="plus"+(inList?"":" on");plus.setAttribute("aria-label","V\u00e6lg egen farve");plus.setAttribute("aria-expanded",box._open?"true":"false");
+  if(inList)plus.textContent=box._open?"\u2212":"+";else plus.style.background=cur;
+  plus.onclick=function(){box._open=!box._open;buildSw(box,list,cur,onPick)};box.appendChild(plus);
+  if(!box._open)return;
+  var hs=hex2hsl(cur),H=hs[0],S=hs[1],L=hs[2],pn=document.createElement("div");pn.className="cpick";
+  function mkr(lbl,max,val){var r=document.createElement("div");r.className="cr";var t=document.createElement("span");t.textContent=lbl;var i=document.createElement("input");i.type="range";i.min=0;i.max=max;i.value=val;i.setAttribute("aria-label",lbl);r.appendChild(t);r.appendChild(i);pn.appendChild(r);return i}
+  var rH=mkr("Farve",360,H),rS=mkr("M\u00e6tning",100,S),rL=mkr("Lysstyrke",100,L);
+  function paint(){rH.style.background="linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";rS.style.background="linear-gradient(90deg,"+hsl2hex(H,0,L)+","+hsl2hex(H,100,L)+")";rL.style.background="linear-gradient(90deg,#000,"+hsl2hex(H,S,50)+",#fff)"}
+  function upd(){var hx=hsl2hex(H,S,L);onPick(hx);plus.className="plus on";plus.textContent="";plus.style.background=hx;box.querySelectorAll("button[aria-pressed]").forEach(function(b){b.setAttribute("aria-pressed","false")});paint()}
+  rH.oninput=function(){H=+rH.value;upd()};rS.oninput=function(){S=+rS.value;upd()};rL.oninput=function(){L=+rL.value;upd()};
+  paint();box.appendChild(pn)}
+function hsl2hex(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,"0")}return"#"+f(0)+f(8)+f(4)}
+function hex2hsl(hx){var r=hex2rgb(hx).map(function(v){return v/255}),mx=Math.max(r[0],r[1],r[2]),mn=Math.min(r[0],r[1],r[2]),l=(mx+mn)/2,d=mx-mn,h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r[0])h=((r[1]-r[2])/d+6)%6;else if(mx===r[1])h=(r[2]-r[0])/d+2;else h=(r[0]-r[1])/d+4;h*=60}return[Math.round(h)%360,Math.round(s*100),Math.round(l*100)]}
 function pickBg(c){pendBg=c;applyTheme(pendBg,pendBtn)}
 function pickBtn(c){pendBtn=c;applyTheme(pendBg,pendBtn)}
 function setPrev(src,av){$("sPrev").src=src;$("sPrev").classList.toggle("avatar",!!av)}
@@ -462,7 +503,7 @@ function fillList(box,vals,bases){box.textContent="";vals.forEach(function(v,i){
   var row=document.createElement("div");row.className="srow";row.appendChild(inp);
   var nb=document.createElement("input");nb.type="text";nb.className="ein sb";nb.inputMode="numeric";nb.value=String(bases[i]||0);nb.setAttribute("aria-label","Startantal for "+v);
   nb.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nb.blur()}});row.appendChild(nb);box.appendChild(row)})}
-function openSettings(){pendBg=cfg.bg;pendBtn=cfg.btn;buildSw($("swBg"),BG_SW,pendBg,pickBg);buildSw($("swBtn"),BTN_SW,pendBtn,pickBtn);pendPhoto=null;setPrev(cfg.photo||DEFSRC,!!cfg.photo);$("sNm").value=cfg.name;$("sId").value=cfg.id;fillList($("sPl"),cfg.places);fillList($("sLb"),cfg.labels,cfg.bases);$("sBase").value=String(cfg.base);$("setp").hidden=false;$("gear").setAttribute("aria-expanded","true")}
+function openSettings(){pendBg=cfg.bg;pendBtn=cfg.btn;$("swBg")._open=false;$("swBtn")._open=false;buildSw($("swBg"),BG_SW,pendBg,pickBg);buildSw($("swBtn"),BTN_SW,pendBtn,pickBtn);pendPhoto=null;setPrev(cfg.photo||DEFSRC,!!cfg.photo);$("sNm").value=cfg.name;$("sId").value=cfg.id;fillList($("sPl"),cfg.places);fillList($("sLb"),cfg.labels,cfg.bases);$("sBase").value=String(cfg.base);$("setp").hidden=false;$("gear").setAttribute("aria-expanded","true")}
 function closeSettings(){$("welcome").hidden=true;hideSugg();applyTheme(cfg.bg,cfg.btn);$("setp").hidden=true;$("gear").setAttribute("aria-expanded","false")}
 function readList(box){return Array.prototype.map.call(box.querySelectorAll("input.sn"),function(i){return i.value.trim()})}
 function uniq(a){var m={};for(var i=0;i<a.length;i++){var k=a[i].toLowerCase();if(!a[i])continue;if(m[k])return false;m[k]=1}return true}
