@@ -265,7 +265,7 @@ details.sum summary{font-weight:700;cursor:pointer}
 <div id="list"></div></details></details>
 <div id="bkbanner" class="bkbanner" hidden><span id="bktxt"></span><button id="bkgo" type="button">Gem backup</button></div>
 <div class="bar"><div><button id="closeAll" type="button">Luk alle</button><button id="backup" type="button">Gem backup</button><button id="restore" type="button">Gendan</button><input id="rfile" type="file" accept=".json,application/json" hidden><button id="csv" type="button">Eksportér CSV</button><button id="clear" type="button">Ryd alt</button></div></div>
-<div id="confirm" class="confirm" hidden><span id="cftxt">Vil du slette alle spring?</span><div><button id="no" type="button">Annullér</button><button id="yes" type="button" class="danger">Tag backup og slet</button></div></div>
+<div id="confirm" class="confirm" hidden><span id="cftxt">Vil du slette alle spring?</span><div><button id="no" type="button">Annullér</button><button id="yes" type="button" class="danger">Ja, slet alle</button></div></div>
 <div id="undo" class="confirm" hidden><span>Alle spring er slettet.</span><div><button id="undoBtn" type="button">Fortryd</button></div></div>
 </main>
 <script>
@@ -525,12 +525,11 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu()}
 $("custom").oninput=function(){customVal=this.value.trim();applyPlace()};wirePlace($("custom"));
 var undoData=null,undoTimer=null;
 $("clear").onclick=function(){
-  if(!notes.length){setStatus("Der er ingen spring at slette.",true);return}$("cftxt").textContent="Vil du slette alle "+notes.length+" spring? Der tages en backup f\u00f8rst.";$("confirm").hidden=false;$("undo").hidden=true;$("yes").focus()
+  if(!notes.length){setStatus("Der er ingen spring at slette.",true);return}$("cftxt").textContent="Vil du slette alle "+notes.length+" spring?";$("confirm").hidden=false;$("undo").hidden=true;$("yes").focus()
 };
 $("yes").onclick=function(){$("confirm").hidden=true;
-  doBackup(function(ok){if(!ok){setStatus("Intet er slettet, fordi backuppen ikke blev gemt.",true);return}
-    undoData=notes.slice();forget(notes.map(function(n){return n.id}));notes=[];save();render();setStatus("Alle spring er slettet. Backuppen er gemt.");
-    $("undo").hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){$("undo").hidden=true;undoData=null},60000)})};
+  undoData=notes.slice();forget(notes.map(function(n){return n.id}));notes=[];save();render();setStatus("Alle spring er slettet.");
+  $("undo").hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){$("undo").hidden=true;undoData=null},60000)};
 $("undoBtn").onclick=function(){if(!undoData)return;unforget(undoData.map(function(n){return n.id}));notes=undoData.concat(notes);undoData=null;renumber();save();render();$("undo").hidden=true;setStatus("Springene er tilbage.")};
 $("no").onclick=function(){$("confirm").hidden=true;setStatus("Noterne er beholdt.")};
 /*BUILD:DEF*/var DEF={name:"",id:"",cert:"https://klubadmin.dfu.dk/klubadmin/pages/dashboard",labels:["FS","Freefly","Wingsuit","Hop\u2019n\u2019pop","",""],places:["FDK","Aversi","DFC","",""],base:0,bases:[0,0,0,0,0,0],photo:"",bg:"#000000",btn:"#9fd24a"};/*/BUILD:DEF*/
