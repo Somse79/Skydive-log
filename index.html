@@ -121,6 +121,7 @@ details.sum>summary::-webkit-details-marker{display:none}
 details.sum>summary .ar{color:var(--muted);transition:transform .15s}
 details.sum[open]>summary .ar{transform:rotate(90deg)}
 details.sum>summary .n{margin-left:auto}
+details.sum>summary{cursor:default;pointer-events:none}
 #list{margin-top:12px}
 .sumbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .sumbar #export{margin:0}
@@ -263,9 +264,9 @@ details.sum summary{font-weight:700;cursor:pointer}
 <input id="extra" type="text" placeholder="Noter til springet" autocomplete="off" enterkeyhint="done" aria-label="Noter til springet">
 <button id="saveNote" class="savebtn" type="button">Gem</button>
 <div id="status" role="status" aria-live="polite"></div>
-<details class="sum"><summary><span class="ar" aria-hidden="true">▸</span><span>Spring i alt</span><span class="n" id="count"></span></summary><div class="pcard"><div class="prow"><span>Vælg periode</span><div class="pd"><button id="periodBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="periodLbl">Alt</span><svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></button><div id="periodMenu" class="pmenu" role="menu" hidden></div></div></div><div id="customRows" hidden><div class="prow"><span>Fra</span><input id="pFrom" type="hidden"><button id="pFromBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div><div class="prow"><span>Til</span><input id="pTo" type="hidden"><button id="pToBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div></div>
+<details class="sum" open><summary tabindex="-1"><span>Spring i alt</span><span class="n" id="count"></span></summary><div class="pcard"><div class="prow"><span>Vælg periode</span><div class="pd"><button id="periodBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span id="periodLbl">Alt</span><svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg></button><div id="periodMenu" class="pmenu" role="menu" hidden></div></div></div><div id="customRows" hidden><div class="prow"><span>Fra</span><input id="pFrom" type="hidden"><button id="pFromBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div><div class="prow"><span>Til</span><input id="pTo" type="hidden"><button id="pToBtn" class="dbtn" type="button" aria-haspopup="dialog"></button></div></div>
 <div id="cal" class="cal" hidden role="dialog" aria-label="Vælg dato"><div class="calh"><button id="calPrev" type="button" aria-label="Forrige måned">‹</button><button id="calTitle" type="button" aria-label="Skift måned eller år"></button><button id="calNext" type="button" aria-label="Næste måned">›</button></div><div class="calw"><span>Man</span><span>Tirs</span><span>Ons</span><span>Tors</span><span>Fre</span><span>Lør</span><span>Søn</span></div><div class="calg" id="calGrid"></div><div class="calf"><button id="calClear" type="button">Nulstil</button><button id="calClose" type="button">Luk</button></div></div></div><div id="sum"></div><details class="day grp" id="springGrp"><summary><span class="ar" aria-hidden="true">▸</span><span class="dt">Spring</span><span class="pl"></span><span class="n" id="count2"></span></summary>
-<input id="q" type="search" placeholder="Søg, fx kamera eller cutaway" autocomplete="off" enterkeyhint="search" aria-label="Søg i spring"><div id="qinfo" class="qinfo" hidden></div>
+<input id="q" type="search" placeholder="Søg i noter" autocomplete="off" enterkeyhint="search" aria-label="Søg i spring"><div id="qinfo" class="qinfo" hidden></div>
 <div id="yrbar" class="yrbar" hidden></div>
 <div id="list"></div></details></details>
 <div id="bkbanner" class="bkbanner" hidden><span id="bktxt"></span><button id="bkgo" type="button">Gem backup</button></div>
@@ -437,7 +438,7 @@ function render(){updateSince();syncCloseAll();var cl=$("cal");if(cl&&($("list")
   var groups=[],gm={};
   visible().forEach(function(n){var k=dayKey(n.ts);if(!gm[k]){gm[k]={k:k,t:0,c:0,det:null,pls:[]};groups.push(gm[k])}if(n.ts>gm[k].t)gm[k].t=n.ts;gm[k].c++;var pp=n.place||"";if(pp&&gm[k].pls.indexOf(pp)<0)gm[k].pls.push(pp)});
   var mc={};groups.forEach(function(g){var d=new Date(g.t),k=d.getFullYear()+"-"+d.getMonth();mc[k]=(mc[k]||0)+g.c});
-  groups.sort(function(a,b){return b.t-a.t}).forEach(function(g,gi){var det=document.createElement("details");det.className="day";if(openD[g.k]===undefined)openD[g.k]=(gi===0);det.open=Q?true:openD[g.k];det.addEventListener("toggle",function(){if(!Q)openD[g.k]=det.open});var sm=document.createElement("summary");function sp(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;sm.appendChild(e)}sp("ar","\u25B8");sp("dt",g.k);sp("pl",g.pls.join(", "));sp("n",g.c);det.appendChild(sm);var gd=new Date(g.t),yb=yearBox(gd.getFullYear());if(LAY==="compact"){var mk=gd.getFullYear()+"-"+gd.getMonth();if(yb._m!==mk){yb._m=mk;var mh=document.createElement("div");mh.className="mh";var m1=document.createElement("span");m1.textContent=gd.toLocaleDateString("da-DK",{month:"long"});var m2=document.createElement("span");m2.textContent=mc[mk];mh.appendChild(m1);mh.appendChild(m2);yb.appendChild(mh)}}yb.appendChild(det);g.det=det});
+  groups.sort(function(a,b){return b.t-a.t}).forEach(function(g,gi){var det=document.createElement("details");det.className="day";if(openD[g.k]===undefined)openD[g.k]=false;det.open=Q?true:openD[g.k];det.addEventListener("toggle",function(){if(!Q)openD[g.k]=det.open});var sm=document.createElement("summary");function sp(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;sm.appendChild(e)}sp("ar","\u25B8");sp("dt",g.k);sp("pl",g.pls.join(", "));sp("n",g.c);det.appendChild(sm);var gd=new Date(g.t),yb=yearBox(gd.getFullYear());if(LAY==="compact"){var mk=gd.getFullYear()+"-"+gd.getMonth();if(yb._m!==mk){yb._m=mk;var mh=document.createElement("div");mh.className="mh";var m1=document.createElement("span");m1.textContent=gd.toLocaleDateString("da-DK",{month:"long"});var m2=document.createElement("span");m2.textContent=mc[mk];mh.appendChild(m1);mh.appendChild(m2);yb.appendChild(mh)}}yb.appendChild(det);g.det=det});
   var yrb=$("yrbar");yrb.textContent="";
   if(Q){yrb.hidden=true}
   else if(LAY==="compact"){var yl=Object.keys(ys).map(Number).sort(function(a,b){return b-a});if(selY===null||!ys[selY])selY=ys[curY]?curY:yl[0];
@@ -470,8 +471,8 @@ function placeSugg(inp){hidePs();var q=inp.value.trim().toLowerCase();if(!q)retu
   var ch=document.createElement("div");ch.className="chips";list.forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=v;
     b.addEventListener("pointerdown",function(e){e.preventDefault()});b.onmousedown=function(e){e.preventDefault()};
     b.onclick=function(){inp.value=v;hidePs();inp.dispatchEvent(new Event("input"));inp.blur()};ch.appendChild(b)});
-  w.appendChild(ch);inp.parentNode.insertBefore(w,inp.nextSibling);psg=w}
-function wirePlace(inp){inp.addEventListener("input",function(e){if(e.isTrusted)placeSugg(inp);else hidePs()});inp.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==inp)hidePs()},250)})}
+  w.appendChild(ch);w._inp=inp;inp.parentNode.insertBefore(w,inp.nextSibling);psg=w}
+function wirePlace(inp){inp.addEventListener("input",function(e){if(e.isTrusted)placeSugg(inp);else hidePs()});inp.addEventListener("blur",function(){setTimeout(function(){if(psg&&psg._inp===inp&&document.activeElement!==inp)hidePs()},250)})}
 function addNote(){try{
   if(!place){setStatus("V\u00e6lg f\u00f8rst et sted i den \u00f8verste r\u00e6kke.",true);return}
   if(!selType){setStatus("V\u00e6lg en springtype.",true);return}
@@ -621,10 +622,11 @@ function saveCfg(){var nl=readList($("sLb")),np=readList($("sPl"));
 $("saveNote").onclick=addNote;
 $("sSince").onclick=function(){pendSince=!pendSince;setTgl()};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)updateSince()});setInterval(updateSince,60000);
-function anyOpen(){return Array.prototype.some.call(document.querySelectorAll("main details[open]"),function(d){for(var p=d.parentElement&&d.parentElement.closest("details");p;p=p.parentElement&&p.parentElement.closest("details"))if(!p.open)return false;return true})}
+function anyOpen(){return Array.prototype.some.call(document.querySelectorAll("main details[open]:not(.sum)"),function(d){for(var p=d.parentElement&&d.parentElement.closest("details");p;p=p.parentElement&&p.parentElement.closest("details"))if(!p.open)return false;return true})}
 var coT=null;function syncCloseAll(){clearTimeout(coT);coT=setTimeout(function(){$("closeAll").hidden=!anyOpen()},0)}
 document.addEventListener("toggle",syncCloseAll,true);
-$("closeAll").onclick=function(){document.querySelectorAll("details").forEach(function(d){d.open=false});closeMenu();closeCal();$("closeAll").hidden=true;var t=document.querySelector("details.sum");if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start"})};
+document.querySelector("details.sum>summary").addEventListener("click",function(e){e.preventDefault()});
+$("closeAll").onclick=function(){document.querySelectorAll("details:not(.sum)").forEach(function(d){d.open=false});closeMenu();closeCal();$("closeAll").hidden=true;var t=document.querySelector("details.sum");if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start"})};
 $("gear").onclick=function(){if($("setp").hidden)openSettings();else closeSettings()};
 $("sPick").onclick=function(){$("sFile").value="";$("sFile").click()};
 $("sFile").onchange=function(){if(this.files&&this.files[0])pickPhoto(this.files[0])};
