@@ -23,7 +23,10 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.4}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+main{max-width:520px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+#closeAll{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;min-height:48px;padding:0 22px;border:2px solid var(--btn);border-radius:999px;background:var(--card);color:var(--ink);font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--btn) 45%,transparent)}
+#closeAll[hidden]{display:none}
+#closeAll:active{transform:translateX(-50%) scale(.96)}
 h1{font-size:1.1rem;font-weight:700;margin:4px 0 16px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid button{box-shadow:0 0 6px var(--btn),0 0 20px var(--btn),0 0 38px color-mix(in srgb,var(--btn) 60%,transparent);min-height:84px;border:0;border-radius:16px;background:var(--btn);color:var(--btn-ink);font-family:inherit;font-weight:800;font-size:1.35rem;cursor:pointer;transition:transform .12s}
@@ -266,7 +269,8 @@ details.sum summary{font-weight:700;cursor:pointer}
 <div id="yrbar" class="yrbar" hidden></div>
 <div id="list"></div></details></details>
 <div id="bkbanner" class="bkbanner" hidden><span id="bktxt"></span><button id="bkgo" type="button">Gem backup</button></div>
-<div class="bar"><div><button id="closeAll" type="button">Luk alle</button><button id="backup" type="button">Gem backup</button><button id="restore" type="button">Gendan</button><input id="rfile" type="file" accept=".json,application/json" hidden><button id="csv" type="button">Eksportér CSV</button><button id="clear" type="button">Ryd alt</button></div></div>
+<div class="bar"><div><button id="backup" type="button">Gem backup</button><button id="restore" type="button">Gendan</button><input id="rfile" type="file" accept=".json,application/json" hidden><button id="csv" type="button">Eksportér CSV</button><button id="clear" type="button">Ryd alt</button></div></div>
+<button id="closeAll" type="button" hidden>Luk alle faner</button>
 <div id="confirm" class="confirm" hidden><span id="cftxt">Vil du slette alle spring?</span><div><button id="no" type="button">Annullér</button><button id="yes" type="button" class="danger">Ja, slet alle</button></div></div>
 <div id="undo" class="confirm" hidden><span>Alle spring er slettet.</span><div><button id="undoBtn" type="button">Fortryd</button></div></div>
 </main>
@@ -420,7 +424,7 @@ function updateSince(){var el=$("since");if(!el)return;var on=typeof cfg!=="unde
   if(!on||!last){el.hidden=true;return}var d=Math.max(0,Math.round((startOf(Date.now())-startOf(last))/864e5));el.textContent="";
   if(d===0){el.textContent="Sidste spring: i dag"}else{var b=document.createElement("b");b.textContent=d;el.appendChild(b);el.appendChild(document.createTextNode(d===1?" dag siden sidste spring":" dage siden sidste spring"))}
   el.hidden=false}
-function render(){updateSince();var cl=$("cal");if(cl&&($("list").contains(cl)||$("sum").contains(cl))){closeCal();document.querySelector("main").appendChild(cl)}editDateCb=null;checkBackup();fillInputs();showDates();$("customRows").hidden=periodVal!=="custom";if(periodVal!=="custom"&&calFor&&calFor!=="noteDate")closeCal();summary();
+function render(){updateSince();syncCloseAll();var cl=$("cal");if(cl&&($("list").contains(cl)||$("sum").contains(cl))){closeCal();document.querySelector("main").appendChild(cl)}editDateCb=null;checkBackup();fillInputs();showDates();$("customRows").hidden=periodVal!=="custom";if(periodVal!=="custom"&&calFor&&calFor!=="noteDate")closeCal();summary();
   var ul=$("list");ul.textContent="";$("yrbar").hidden=true;
   $("qinfo").hidden=!Q;if(Q)$("qinfo").textContent=visible().length+" spring matcher \u00bb"+$("q").value.trim()+"\u00ab";
   $("count").textContent=lastNr();$("count2").textContent=visible().length;
@@ -617,7 +621,10 @@ function saveCfg(){var nl=readList($("sLb")),np=readList($("sPl"));
 $("saveNote").onclick=addNote;
 $("sSince").onclick=function(){pendSince=!pendSince;setTgl()};
 document.addEventListener("visibilitychange",function(){if(!document.hidden)updateSince()});setInterval(updateSince,60000);
-$("closeAll").onclick=function(){document.querySelectorAll("details").forEach(function(d){d.open=false});closeMenu();closeCal()};
+function anyOpen(){return Array.prototype.some.call(document.querySelectorAll("main details[open]"),function(d){for(var p=d.parentElement&&d.parentElement.closest("details");p;p=p.parentElement&&p.parentElement.closest("details"))if(!p.open)return false;return true})}
+var coT=null;function syncCloseAll(){clearTimeout(coT);coT=setTimeout(function(){$("closeAll").hidden=!anyOpen()},0)}
+document.addEventListener("toggle",syncCloseAll,true);
+$("closeAll").onclick=function(){document.querySelectorAll("details").forEach(function(d){d.open=false});closeMenu();closeCal();$("closeAll").hidden=true;var t=document.querySelector("details.sum");if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start"})};
 $("gear").onclick=function(){if($("setp").hidden)openSettings();else closeSettings()};
 $("sPick").onclick=function(){$("sFile").value="";$("sFile").click()};
 $("sFile").onchange=function(){if(this.files&&this.files[0])pickPhoto(this.files[0])};
