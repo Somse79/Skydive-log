@@ -387,7 +387,7 @@ function saveFile(name,data,mime,okMsg,cb){if(typeof cb!=="function")cb=function
   function fail(t){setStatus(t,true);cb(false)}
   function dl(){try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);done()}catch(e){fail("Kunne ikke gemme filen.")}}
   function local(){var file=null;try{file=new File([data],name,{type:mime})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).then(done).catch(function(e){if(e&&e.name==="AbortError")fail("Annulleret.");else dl()});return}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).then(done).catch(function(e){if(e&&e.name==="AbortError")fail("Annulleret.");else dl()});return}
     dl()}
   if(typeof claude!=="undefined"&&claude.use){claude.use("downloads").then(function(d){if(!d){local();return}return d.save({filename:name,data:data}).then(done)}).catch(function(e){fail(e&&e.code==="declined"?"Annulleret.":"Kunne ikke gemme filen.")});return}
   local()}
