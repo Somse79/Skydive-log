@@ -331,6 +331,7 @@ li{flex-wrap:wrap}
 <div class="cap" data-en="Language">Sprog</div><div id="sLang" class="lang" role="group" aria-label="Sprog / Language"><button type="button" data-l="da" lang="da">Dansk</button><button type="button" data-l="en" lang="en">English</button></div>
 <div class="cap" data-en="Name">Navn</div><input id="sNm" class="ein" type="text" autocomplete="off" placeholder="Dit navn" aria-label="Navn" data-en-ph="Your name" data-en-al="Name">
 <div class="cap" data-en="Licence no.">Certifikat nr.</div><input id="sId" class="ein" type="text" autocomplete="off" placeholder="Fx licens- eller certifikatnummer" aria-label="Certifikat nr." data-en-ph="E.g. licence number" data-en-al="Licence no.">
+<div class="cap" data-en="Licence link">Link til certifikat</div><input id="sCert" class="ein" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tomt felt skjuler knappen Certifikat" aria-label="Link til certifikat" data-en-ph="Leave empty to hide the button" data-en-al="Licence link">
 
 <div class="cap" data-en="Total jumps (starting count)">Spring i alt (startantal)</div><input id="sBase" class="ein" type="text" inputmode="numeric" autocomplete="off" aria-label="Spring i alt, startantal" data-en-al="Total jumps, starting count">
 <div class="cap" data-en="Places">Steder</div><div id="sPl"></div>
@@ -417,7 +418,7 @@ function goPage(p){pgY[page]=window.scrollY;closeMenu();closeCal();hidePs();$("u
   if(p==="Add")$("pgAdd").insertBefore($("status"),$("bkbanner"));else document.querySelector("main").appendChild($("status"));
   if(p==="Set")openSettings();syncClose();window.scrollTo(0,p==="Log"?pgY.Log||0:0)}
 var leaveTo="Add",cfgSig="";
-function formSig(){return JSON.stringify([$("sNm").value,$("sId").value,$("sBase").value,pendPl,pendLb,pendBs,pendMem,pendRen,pendSince,pendBg,pendBtn,pendPhoto])}
+function formSig(){return JSON.stringify([$("sNm").value,$("sId").value,$("sCert").value,$("sBase").value,pendPl,pendLb,pendBs,pendMem,pendRen,pendSince,pendBg,pendBtn,pendPhoto])}
 function dirty(){return page==="Set"&&(!!crs||formSig()!==cfgSig)}
 function fmt(ts){return new Date(ts).toLocaleString(loc(),{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 function sorted(){return notes.slice().sort(function(x,y){if(sortBy==="place"){var a=x.place||"",b=y.place||"";if(!a!==!b)return a?-1:1;var c=a.localeCompare(b,"da");if(c)return c}return y.ts-x.ts})}
@@ -715,7 +716,7 @@ function mergeCfg(r){if(!r)return;if(typeof r.name==="string")cfg.name=r.name;if
   if(r.base!=null&&!isNaN(parseInt(r.base,10)))cfg.base=Math.max(0,parseInt(r.base,10));if(Array.isArray(r.bases)&&r.bases.length===6)cfg.bases=r.bases.map(function(v){v=parseInt(v,10);return isNaN(v)||v<0?0:v})}
 function persistCfg(){try{localStorage.setItem("noteknapper:cfg",JSON.stringify(cfg))}catch(e){}
   if(cfgDoc){try{cfgDoc.set(JSON.parse(JSON.stringify(cfg))).catch(function(){})}catch(e){}}}
-function applyCfg(){applyLang();$("nm").textContent=cfg.name||"Skydive log";$("uid").textContent=cfg.id;$("uid").hidden=!cfg.id;$("cert").href=cfg.cert||"#";$("cert").hidden=!cfg.cert;applyTheme(cfg.bg,cfg.btn);$("topimg").src=cfg.photo||DEFSRC;$("topimg").classList.toggle("avatar",!!cfg.photo);BASE=cfg.base;if(notes.length)renumber();
+function applyCfg(){applyLang();$("nm").textContent=cfg.name||"Skydive log";$("uid").textContent=cfg.id;$("uid").hidden=!cfg.id;var cl=certUrl(cfg.cert);$("cert").href=cl||"#";$("cert").hidden=!cl;applyTheme(cfg.bg,cfg.btn);$("topimg").src=cfg.photo||DEFSRC;$("topimg").classList.toggle("avatar",!!cfg.photo);BASE=cfg.base;if(notes.length)renumber();
   LABELS.length=0;cfg.labels.forEach(function(x){if(x)LABELS.push(x)});PLACES.length=0;cfg.places.forEach(function(x){if(x)PLACES.push(x)});PLACES.push(CUSTOM);$("hint").hidden=LABELS.length>0&&PLACES.length>1;
   if(sel&&PLACES.indexOf(sel)<0)sel="";buildGrid();buildPlaces();applyPlace();render()}
 var sg=null;
@@ -768,14 +769,17 @@ function fillList(box,vals,bases){var isP=!bases,word=function(){return isP?T("S
   v.forEach(function(x,i){var b=el("button");b.type="button";btns.push(b);b.onclick=function(){edit(i)};g.appendChild(b);paint(i)});box._paint=function(){v.forEach(function(x,i){paint(i)})}}
 var pendSince=true;
 function setTgl(){$("sSince").setAttribute("aria-checked",pendSince?"true":"false")}
-function openSettings(){pendSince=cfg.since!==false;setTgl();pendBg=cfg.bg;pendBtn=cfg.btn;$("swBg")._open=false;$("swBtn")._open=false;buildSw($("swBg"),BG_SW,pendBg,pickBg);buildSw($("swBtn"),BTN_SW,pendBtn,pickBtn);pendPhoto=null;pendSrc=null;pendCrop=null;closeCrop();setPrev(cfg.photo||DEFSRC,!!cfg.photo);$("sNm").value=cfg.name;$("sId").value=cfg.id;fillList($("sPl"),cfg.places);fillList($("sLb"),cfg.labels,cfg.bases);$("sBase").value=String(cfg.base);cfgSig=formSig()}
+function openSettings(){pendSince=cfg.since!==false;setTgl();pendBg=cfg.bg;pendBtn=cfg.btn;$("swBg")._open=false;$("swBtn")._open=false;buildSw($("swBg"),BG_SW,pendBg,pickBg);buildSw($("swBtn"),BTN_SW,pendBtn,pickBtn);pendPhoto=null;pendSrc=null;pendCrop=null;closeCrop();setPrev(cfg.photo||DEFSRC,!!cfg.photo);$("sNm").value=cfg.name;$("sId").value=cfg.id;$("sCert").value=cfg.cert||"";fillList($("sPl"),cfg.places);fillList($("sLb"),cfg.labels,cfg.bases);$("sBase").value=String(cfg.base);cfgSig=formSig()}
 function closeSettings(){$("welcome").hidden=true;hideSugg();closeCrop();applyTheme(cfg.bg,cfg.btn);openSettings()}
 function uniq(a){var m={};for(var i=0;i<a.length;i++){var k=a[i].toLowerCase();if(!a[i])continue;if(m[k])return false;m[k]=1}return true}
+/* Tomt felt giver "", ugyldigt link giver null. Kun http(s) er tilladt. */
+function certUrl(v){v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v)){if(/^[a-z][a-z0-9+.\-]*:(?!\d)/i.test(v))return null;v="https://"+v}if(/\s/.test(v))return null;try{var u=new URL(v);return/^https?:$/.test(u.protocol)&&!u.username&&/[^.]\.[^.]/.test(u.hostname)?v:null}catch(e){return null}}
 function saveCfg(){if(shutBox){shutBox();shutBox=null;var ob=$("sLb").querySelector("[aria-expanded=true]");if(ob)ob.click()}var nl=pendLb.slice(),np=pendPl.slice();
   if(!uniq(nl)||!uniq(np)||np.some(function(x){return x.toLowerCase()===CUSTOM.toLowerCase()})){setStatus(T("Navne p\u00e5 steder og springtyper m\u00e5 ikke v\u00e6re ens.","Places and jump types must have different names."),true);return false}
+  var cu=certUrl($("sCert").value);if(cu===null){setStatus(T("Linket til certifikat er ikke gyldigt. Skriv fx https://dfu.dk","The licence link is not valid. Use e.g. https://uspa.org"),true);$("sCert").focus();return false}
   
   
-  cfg.name=$("sNm").value.trim();cfg.id=$("sId").value.trim();cfg.labels=nl;cfg.places=np;var tb=parseInt($("sBase").value,10);cfg.bases=pendBs.slice();cfg.bmem=JSON.parse(JSON.stringify(pendMem));nl.forEach(function(x){if(x)delete cfg.bmem[typeKey(x)]});pendRen.forEach(function(q){notes.forEach(function(n){if(n.label===q.from){n.label=q.to;n.mt=Date.now()}})});cfg.base=(isNaN(tb)||tb<0)?cfg.base:tb;BASE=cfg.base;renumber();
+  cfg.name=$("sNm").value.trim();cfg.id=$("sId").value.trim();cfg.cert=cu;cfg.labels=nl;cfg.places=np;var tb=parseInt($("sBase").value,10);cfg.bases=pendBs.slice();cfg.bmem=JSON.parse(JSON.stringify(pendMem));nl.forEach(function(x){if(x)delete cfg.bmem[typeKey(x)]});pendRen.forEach(function(q){notes.forEach(function(n){if(n.label===q.from){n.label=q.to;n.mt=Date.now()}})});cfg.base=(isNaN(tb)||tb<0)?cfg.base:tb;BASE=cfg.base;renumber();
   if(crs)applyCrop();cfg.since=pendSince;if(pendPhoto!==null){cfg.photo=pendPhoto;cfg.photoSrc=pendPhoto?(pendSrc||""):"";cfg.photoCrop=cfg.photoSrc?pendCrop:null}cfg.bg=pendBg;cfg.btn=pendBtn;markChanged();try{localStorage.removeItem(FIRST)}catch(e){}persistCfg();save();var first=!$("welcome").hidden;applyCfg();closeSettings();if(first)goPage("Add");setStatus(T("Indstillinger gemt.","Settings saved."));return true}
 $("saveNote").onclick=addNote;
 Array.prototype.forEach.call($("sLang").children,function(b){b.onclick=function(){pickLang(b.getAttribute("data-l"))}});
